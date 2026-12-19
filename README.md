@@ -5,9 +5,9 @@ Une app macOS qui ajoute une île dynamique en haut de l'écran, dans l'esprit d
 Sur un Mac avec encoche, l'île épouse l'encoche. Sur un écran sans encoche, une pilule flottante prend sa place au centre du haut de l'écran. Par défaut, l'île apparaît sur l'écran avec encoche ; les Réglages permettent de l'afficher sur tous les écrans (expérimental). Pendant la musique, la pochette et une onde animée apparaissent. Passez la souris sur l'île : un panneau noir s'ouvre sous la barre de menus.
 Le code est écrit de zéro : aucun code d'Alcove ni de Canapé n'est utilisé.
 
-> **Nouveau nom.** Le code et l'app compilée s'appellent maintenant **NotchTide**. Les fichiers `.dmg` déjà publiés (2.0 et 3.0) gardent l'ancien nom et installent encore `NotchFlow.app` : le renommage complet arrive avec la prochaine version.
+> **Nouveau nom.** Le code et l'app compilée s'appellent maintenant **NotchTide**. La 3.1 est le premier fichier publié sous ce nom : `NotchTide-3.1.dmg` installe `NotchTide.app`. Les fichiers plus anciens (1.0, 2.0 et 3.0) gardent l'ancien nom et installent encore `NotchFlow.app`.
 
-La version 3.0 ajoute l'île par écran (expérimental), un décalage des paroles gardé par morceau et une recherche de paroles plus fiable pour Apple Music et Spotify.
+La version 3.1 est publiée en « Pre-release » : elle répare Safari (YouTube), Podcasts et VLC, que macOS cache aux apps depuis sa version 15.4, et elle élargit un peu la pilule. Elle supprime aussi le retard des paroles : la position de Musique et Spotify n'est plus arrondie à la seconde entière, et l'affichage se met à jour toutes les 0,1 s. Elle garde l'île par écran (expérimental), le décalage des paroles gardé par morceau et la recherche de paroles plus fiable pour Apple Music et Spotify. La 3.0 reste la dernière version stable (« Latest »).
 
 ## Contact
 
@@ -17,12 +17,12 @@ Pour me contacter, écrivez à **Technicalmac.Github.911@outlook.com**.
 
 ## Télécharger
 
-Téléchargez `NotchFlow-3.0.dmg` dans la [page des versions](https://github.com/TechnicalMac7140/NotchTide/releases) : c'est la dernière version. Ouvrez le fichier, puis glissez l'app dans Applications. Xcode n'est pas nécessaire.
+La dernière version stable est `NotchFlow-3.0.dmg`, marquée « Latest » sur la [page des versions](https://github.com/TechnicalMac7140/NotchTide/releases). La 3.1 est publiée sur la même page en « Pre-release » sous le nom `NotchTide-3.1.dmg` ; elle installe `NotchTide.app`. Ouvrez le fichier, puis glissez l'app dans Applications. Xcode n'est pas nécessaire.
 
-L'app n'est pas signée par un compte développeur Apple. Au premier lancement, macOS peut la bloquer. Ouvrez **Réglages Système → Confidentialité et sécurité**, puis cliquez sur **Ouvrir quand même**. Ou dans le Terminal :
+L'app n'est pas signée par un compte développeur Apple. Au premier lancement, macOS peut la bloquer. Ouvrez **Réglages Système → Confidentialité et sécurité**, puis cliquez sur **Ouvrir quand même**. Ou dans le Terminal (pour la 3.0, remplacez `NotchTide.app` par `NotchFlow.app`) :
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/NotchFlow.app
+xattr -dr com.apple.quarantine /Applications/NotchTide.app
 ```
 
 ## Ce que fait l'app
@@ -120,7 +120,12 @@ Menu de l'icône → **Réglages…** (ou Cmd+,), ou l'engrenage en bas à droit
 ## Lecteurs
 
 Spotify et Musique passent par AppleScript : l'app garde le cœur, la sortie audio et la barre de progression.
-Safari (YouTube), Podcasts, VLC et les autres lecteurs passent par la session « Lecture en cours » de macOS : titre, artiste, pochette, lecture, pause, suivant et précédent. La progression reste alors en lecture seule.
+
+Safari (YouTube), Podcasts, VLC et les autres lecteurs passent par la session « Lecture en cours » de macOS : titre, artiste, pochette, durée et position quand le lecteur les fournit. Lecture, pause et déplacement dans la piste passent aussi par le pont.
+
+Depuis macOS 15.4, Apple ne donne cette session qu'aux processus signés par Apple. NotchTide embarque donc un petit pont open source, MediaRemoteAdapter (licence BSD 3-Clause). L'app lance `/usr/bin/perl`, qui a le droit de lire la session, et reçoit les informations en JSON. Sans ce pont, Safari et les autres lecteurs resteraient invisibles.
+
+Testé le 13 décembre 2026 avec une vidéo YouTube dans Safari : le titre, la pochette et la position (1:33 sur 3:33) s'affichent. La pause et le déplacement dans la piste ont été testés sur le service de l'app.
 
 ## Vérifications
 
@@ -131,14 +136,15 @@ export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 swift test
 ```
 
-Dans Xcode, **Cmd+U** lance les mêmes 44 vérifications avec le schéma NotchTide. L'app sert alors d'hôte de test et ne démarre pas l'île.
-44 vérifications : 9 pour `PowerAlert` (charge, seuils de 20 % et 10 %, batterie pleine, silence au lancement), 6 pour `LyricsParser` (horodatages, métadonnées, tri, lignes invalides), 6 pour `PanelState` (pages, navigation, mémoire), 5 pour `TimerModel`, 4 pour le décalage des paroles, 4 pour le nettoyage des titres avant la recherche de paroles et 10 pour le choix d'écran, la détection du plein écran et le pas du décalage.
+Dans Xcode, **Cmd+U** lance les mêmes 58 vérifications avec le schéma NotchTide. L'app sert alors d'hôte de test et ne démarre pas l'île.
+
+58 vérifications : 9 pour `PowerAlert` (charge, seuils de 20 % et 10 %, batterie pleine, silence au lancement), 6 pour `LyricsParser` (horodatages, métadonnées, tri, lignes invalides), 6 pour `PanelState` (pages, navigation, mémoire), 5 pour `TimerModel`, 4 pour le décalage des paroles, 4 pour le nettoyage des titres avant la recherche de paroles, 4 pour la position de lecture lue dans Musique et Spotify (virgule ou point, position envoyée au glissement), 10 pour le choix d'écran, la détection du plein écran et le pas du décalage, et 10 pour le pont « Lecture en cours » (lecture, pause, diffs, noms des lecteurs, déplacement dans la piste).
 
 ## Intégration continue
 
 `.github/workflows/ci.yml` lance à chaque envoi, sur GitHub Actions :
 
-- les 44 vérifications (`xcodebuild test`) ;
+- les 58 vérifications (`xcodebuild test`) ;
 - la compilation Release.
 
 ## Structure
@@ -181,8 +187,9 @@ Sources/NotchTide/
     LyricsService.swift       paroles synchronisées (lrclib.net), cache et décalage
 Resources/Info.plist          bundle de l'app
 Resources/AppIcon.icns        icône de l'app
+Resources/MediaRemote/        pont « Lecture en cours » (MediaRemoteAdapter, BSD 3-Clause)
 Scripts/build-app.sh          compilation + bundle .app
-Tests/NotchTideTests/         vérifications batterie, paroles, pages, minuteur, écrans
+Tests/NotchTideTests/         vérifications batterie, paroles, pages, minuteur, écrans, lecteurs
 ```
 
 ## Personnaliser
@@ -199,17 +206,24 @@ Tests/NotchTideTests/         vérifications batterie, paroles, pages, minuteur,
 
 ## Limites connues
 
-- Le cœur (favori) marche avec Musique seulement : Spotify expose son étoile en lecture seule.
-- Les notifications passent par l'API Accessibilité. Une seule bannière est affichée à la fois.
+- La pochette vient du lecteur : Spotify, Musique, ou la session « Lecture en cours » pour Safari et les autres. Certains lecteurs n'en donnent pas ; l'île montre alors une note de musique.
+- Le cœur (favori) marche avec Musique seulement : Spotify expose son étoile en lecture seule, donc le cœur y reste grisé.
+- Les notifications passent par l'API Accessibilité. Après une recompilation, macOS peut redemander l'autorisation. Une seule bannière est affichée à la fois.
 - Les paroles viennent de lrclib.net : elles peuvent manquer ou être décalées. Sans réseau, le titre et l'album restent affichés.
 - Apple Music ne donne pas ses paroles aux autres apps. L'app cherche donc un fichier synchronisé sur lrclib.net et le suit avec la position de lecture.
 - Sur un écran externe, macOS peut garder la pilule hors de l'espace visible quand cet écran utilise un espace différent.
 - Le menu de sortie audio liste les périphériques du Mac. Il ne change pas le mode des AirPods (réduction de bruit).
-- La session « Lecture en cours » de macOS est une API système non documentée : elle peut changer avec une mise à jour de macOS.
-- Les mises à jour : au lancement, au plus une fois par jour, l'app lit la liste des versions sur GitHub. Elle n'installe pas la mise à jour elle-même ; les bêta comptent aussi. La 3.0 est la dernière version publiée.
+- La session « Lecture en cours » reste une API non documentée. Le pont MediaRemoteAdapter peut cesser de marcher après une mise à jour de macOS. L'app se rabat alors sur Spotify et Musique.
+- Safari peut mettre une à deux secondes à apparaître. Les boutons suivant et précédent ne marchent pas avec Safari : YouTube ne les expose pas.
+- Safari ne publie pas toujours sa vidéo dans la session « Lecture en cours ». Dans ce cas, l'île montre Spotify ou Musique, ou rien.
+- Les mises à jour : au lancement, au plus une fois par jour, l'app lit la liste des versions sur GitHub. Elle n'installe pas la mise à jour elle-même ; les bêta (Pre-release) comptent aussi. La 3.0 est la dernière version stable ; la 3.1 est une Pre-release, donc les apps 3.0 la proposent comme mise à jour.
 - Le minuteur ne joue pas de son : le panneau affiche « Terminé ».
 - Le dépôt de fichiers garde un lien vers le fichier. Si le fichier est déplacé ou supprimé, le lien ne marche plus.
 - Pas de HUD de luminosité. Le HUD de volume dépend du périphérique de sortie : certains écrans et cartes USB n'exposent pas de volume réglable.
+
+## Composants tiers
+
+`Resources/MediaRemote` contient [MediaRemoteAdapter](https://github.com/ungive/mediaremote-adapter) (BSD 3-Clause, © 2025 Jonas van den Berg and contributors). Ce pont lit la session « Lecture en cours » de macOS depuis `/usr/bin/perl`. Le fichier `LICENSE` est livré avec le composant. Le reste du code de NotchTide est écrit de zéro.
 
 ## Dépôt
 
@@ -217,4 +231,4 @@ Le code est sur GitHub : https://github.com/TechnicalMac7140/NotchTide (dépôt 
 
 Les versions : https://github.com/TechnicalMac7140/NotchTide/releases
 
-Les fichiers `.dmg` déjà publiés gardent le nom NotchFlow et installent encore `NotchFlow.app`.
+Les fichiers `.dmg` 1.0, 2.0 et 3.0 gardent le nom NotchFlow et installent encore `NotchFlow.app`. La 3.1 et les versions suivantes s'appellent NotchTide.

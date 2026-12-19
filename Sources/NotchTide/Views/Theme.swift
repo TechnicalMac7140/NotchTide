@@ -6,8 +6,8 @@ enum Theme {
     static let panelCornerRadius: CGFloat = 28
 
     /// Black wings that sit left and right of the notch when music plays.
-    static let wingWidth: CGFloat = 68
-    static let compactExtraHeight: CGFloat = 4
+    static let wingWidth: CGFloat = 74
+    static let compactExtraHeight: CGFloat = 3
     static let compactCornerRadius: CGFloat = 14
     static let idleCornerRadius: CGFloat = 9
 
@@ -18,10 +18,11 @@ enum Theme {
     static let notificationCornerRadius: CGFloat = 20
 
     /// Screens without a notch: a floating pill at rest, a wider one with music.
-    static let notchlessIdleWidth: CGFloat = 112
-    static let notchlessIdleHeight: CGFloat = 20
-    static let notchlessLiveWidth: CGFloat = 178
-    static let notchlessLiveHeight: CGFloat = 30
+    /// The live pill is a little wider and a little thinner than in 3.0.
+    static let notchlessIdleWidth: CGFloat = 120
+    static let notchlessIdleHeight: CGFloat = 18
+    static let notchlessLiveWidth: CGFloat = 194
+    static let notchlessLiveHeight: CGFloat = 28
     /// Space between the top edge and the floating pill on an external screen.
     static let pillTopGap: CGFloat = 8
 

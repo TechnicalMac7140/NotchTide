@@ -9,7 +9,7 @@ final class UpdateChecker: ObservableObject {
     static let repository = "TechnicalMac7140/NotchTide"
 
     static var version: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "3.0"
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "3.1"
     }
 
     private static let lastCheckKey = "UpdateChecker.lastCheck"

@@ -34,7 +34,6 @@ final class NowPlayingModel: ObservableObject {
     private var loadedArtworkData: Data?
     private var localTrack: NowPlayingTrack?
     private var remoteTrack: NowPlayingTrack?
-    private var remoteTask: Task<Void, Never>?
 
     init() {
         refresh()
@@ -77,7 +76,7 @@ final class NowPlayingModel: ObservableObject {
 
         if isAppleScriptSource(current.source) {
             let appName = current.source == "Spotify" ? "Spotify" : "Music"
-            _ = runAppleScript("tell application \"\(appName)\" to set player position to \(Int(target.rounded()))")
+            _ = runAppleScript("tell application \"\(appName)\" to set player position to \(Self.appleScriptPosition(target))")
         } else {
             MediaRemoteService.shared.setElapsedTime(target)
         }
@@ -127,33 +126,27 @@ final class NowPlayingModel: ObservableObject {
 
     // MARK: - System session
 
-    /// Safari, Podcasts, VLC and every other player that feeds the Now Playing
-    /// panel. The AppleScript sources win when one of them plays: they carry
-    /// the favourite state and the audio output picker.
+    /// Safari (YouTube), Podcasts, VLC and every other player that feeds the
+    /// system "Now Playing" session. The AppleScript sources win when one of
+    /// them plays: they carry the favourite state and the audio output picker.
     private func refreshRemote() {
-        remoteTask?.cancel()
-        remoteTask = Task { [weak self] in
-            let snapshot = await MediaRemoteService.shared.snapshot()
-            guard !Task.isCancelled, let self else { return }
-
-            if let snapshot {
-                self.remoteTrack = NowPlayingTrack(
-                    title: snapshot.title,
-                    artist: snapshot.artist,
-                    album: snapshot.album,
-                    isPlaying: snapshot.isPlaying,
-                    position: snapshot.position,
-                    duration: snapshot.duration,
-                    source: snapshot.appName,
-                    artworkURL: "",
-                    updatedAt: Date(),
-                    artworkData: snapshot.artwork
-                )
-            } else {
-                self.remoteTrack = nil
-            }
-            self.applyCombined()
+        if let snapshot = MediaRemoteService.shared.snapshot() {
+            remoteTrack = NowPlayingTrack(
+                title: snapshot.title,
+                artist: snapshot.artist,
+                album: snapshot.album,
+                isPlaying: snapshot.isPlaying,
+                position: snapshot.position,
+                duration: snapshot.duration,
+                source: snapshot.appName,
+                artworkURL: "",
+                updatedAt: Date(),
+                artworkData: snapshot.artwork
+            )
+        } else {
+            remoteTrack = nil
         }
+        applyCombined()
     }
 
     private func applyCombined() {
@@ -164,9 +157,9 @@ final class NowPlayingModel: ObservableObject {
         } else if let remoteTrack, remoteTrack.isPlaying {
             chosen = remoteTrack
         } else {
-            // A paused system session goes stale: keep only the AppleScript
-            // track, which carries a real paused state.
-            chosen = localTrack
+            // Nothing plays: the system session is the player the user just
+            // used, so a paused YouTube video wins over a paused song.
+            chosen = remoteTrack ?? localTrack
         }
 
         apply(chosen)
@@ -183,7 +176,8 @@ final class NowPlayingModel: ObservableObject {
         } else {
             let remote: MediaRemoteService.Command
             switch command {
-            case "playpause": remote = .toggle
+            // Safari supports Play and Pause, but not TogglePlayPause.
+            case "playpause": remote = current.isPlaying ? .pause : .play
             case "next track": remote = .next
             default: remote = .previous
             }
@@ -201,6 +195,17 @@ final class NowPlayingModel: ObservableObject {
     }
 
     // MARK: - AppleScript
+
+    /// Reads a number written by AppleScript, with a comma or a dot.
+    nonisolated static func parsePosition(_ raw: String) -> Double {
+        let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        return Double(text.replacingOccurrences(of: ",", with: ".")) ?? 0
+    }
+
+    /// AppleScript takes a dot, whatever the system language.
+    nonisolated static func appleScriptPosition(_ seconds: Double) -> String {
+        String(format: "%.3f", locale: Locale(identifier: "en_US_POSIX"), seconds)
+    }
 
     private func read(bundleID: String, script: String, source: String) -> NowPlayingTrack? {
         guard isRunning(bundleID) else { return nil }
@@ -230,7 +235,8 @@ final class NowPlayingModel: ObservableObject {
         let artist = parts[1].trimmingCharacters(in: .whitespacesAndNewlines)
         let album = parts[2].trimmingCharacters(in: .whitespacesAndNewlines)
         let state = parts[3].trimmingCharacters(in: .whitespacesAndNewlines)
-        let position = Double(parts[4].trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0
+        // AppleScript writes the decimal separator of the system language.
+        let position = Self.parsePosition(parts[4])
         let duration = Double(parts[5].trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0
         let artworkURL = parts.count > 6 ? parts[6].trimmingCharacters(in: .whitespacesAndNewlines) : ""
         let isFavorite = parts.count > 7 && parts[7].trimmingCharacters(in: .whitespacesAndNewlines) == "true"
@@ -305,7 +311,7 @@ final class NowPlayingModel: ObservableObject {
         set t to (get name of current track)
         set ar to (get artist of current track)
         set al to (get album of current track)
-        set pos to (get player position) as integer
+        set pos to (get player position)
         set dur to (get duration of current track) as integer
         set fav to "false"
         try
@@ -341,7 +347,7 @@ final class NowPlayingModel: ObservableObject {
         set t to (get name of current track)
         set ar to (get artist of current track)
         set al to (get album of current track)
-        set pos to (get player position) as integer
+        set pos to (get player position)
         set dur to (((get duration of current track) / 1000) as integer)
         set art to ""
         try

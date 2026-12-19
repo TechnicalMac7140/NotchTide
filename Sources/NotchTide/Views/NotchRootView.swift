@@ -772,7 +772,7 @@ private struct LyricsLines: View {
     @ObservedObject var lyrics: LyricsService
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 0.4)) { context in
+        TimelineView(.periodic(from: .now, by: 0.1)) { context in
             let position = player.track?.currentPosition(at: context.date) ?? 0
             let index = lyrics.index(at: position)
 

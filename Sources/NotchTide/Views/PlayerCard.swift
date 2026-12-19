@@ -140,7 +140,7 @@ struct ProgressLine: View {
 
     var body: some View {
         GeometryReader { proxy in
-            TimelineView(.periodic(from: .now, by: 0.5)) { context in
+            TimelineView(.periodic(from: .now, by: 0.1)) { context in
                 let fraction = dragFraction ?? fraction(at: context.date)
                 let width = max(0, proxy.size.width * fraction)
 
@@ -190,7 +190,7 @@ struct TransportLine: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            TimelineView(.periodic(from: .now, by: 0.5)) { context in
+            TimelineView(.periodic(from: .now, by: 0.1)) { context in
                 Text(clockText(player.track?.currentPosition(at: context.date) ?? 0))
                     .monospacedDigit()
                     .frame(width: 30, alignment: .leading)
@@ -213,7 +213,7 @@ struct TimeLabels: View {
     @ObservedObject var player: NowPlayingModel
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 0.5)) { context in
+        TimelineView(.periodic(from: .now, by: 0.1)) { context in
             HStack(spacing: 0) {
                 Text(clockText(elapsed(at: context.date)))
                 Spacer(minLength: 8)

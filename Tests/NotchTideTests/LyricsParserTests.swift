@@ -39,6 +39,25 @@ final class LyricsParserTests: XCTestCase {
     }
 }
 
+/// Playback position read from Musique and Spotify.
+final class NowPlayingPositionTests: XCTestCase {
+    func testParsesCommaDecimal() {
+        XCTAssertEqual(NowPlayingModel.parsePosition(" 97,885 "), 97.885, accuracy: 0.001)
+    }
+
+    func testParsesDotDecimal() {
+        XCTAssertEqual(NowPlayingModel.parsePosition("12.5"), 12.5, accuracy: 0.001)
+    }
+
+    func testBadPositionFallsBackToZero() {
+        XCTAssertEqual(NowPlayingModel.parsePosition("nope"), 0)
+    }
+
+    func testSeekArgumentUsesDot() {
+        XCTAssertEqual(NowPlayingModel.appleScriptPosition(191.6499), "191.650")
+    }
+}
+
 /// Title cleanup before a lyric search on lrclib.
 final class LyricsSearchTitleTests: XCTestCase {
     func testRemovesVersionNoteInParentheses() {

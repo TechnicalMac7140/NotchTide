@@ -38,6 +38,8 @@
 		A30000000000000000000029 /* IslandWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000033 /* IslandWindow.swift */; };
 		A30000000000000000000030 /* IslandLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000034 /* IslandLayout.swift */; };
 		A30000000000000000000031 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000035 /* WelcomeView.swift */; };
+		A30000000000000000000032 /* MediaRemote in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000036 /* MediaRemote */; };
+		B30000000000000000000007 /* MediaRemotePayloadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000007 /* MediaRemotePayloadTests.swift */; };
 		B30000000000000000000006 /* IslandLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000006 /* IslandLayoutTests.swift */; };
 		B30000000000000000000003 /* PanelStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000003 /* PanelStateTests.swift */; };
 		B30000000000000000000004 /* TimerModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000004 /* TimerModelTests.swift */; };
@@ -93,6 +95,8 @@
 		A20000000000000000000033 /* IslandWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IslandWindow.swift; sourceTree = "<group>"; };
 		A20000000000000000000034 /* IslandLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IslandLayout.swift; sourceTree = "<group>"; };
 		A20000000000000000000035 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
+		A20000000000000000000036 /* MediaRemote */ = {isa = PBXFileReference; lastKnownFileType = folder; path = MediaRemote; sourceTree = "<group>"; };
+		B20000000000000000000007 /* MediaRemotePayloadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaRemotePayloadTests.swift; sourceTree = "<group>"; };
 		B20000000000000000000003 /* PanelStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelStateTests.swift; sourceTree = "<group>"; };
 		B20000000000000000000004 /* TimerModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerModelTests.swift; sourceTree = "<group>"; };
 		B20000000000000000000005 /* LyricsOffsetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsOffsetTests.swift; sourceTree = "<group>"; };
@@ -209,6 +213,7 @@
 			children = (
 				A20000000000000000000013 /* Info.plist */,
 				A20000000000000000000024 /* AppIcon.icns */,
+				A20000000000000000000036 /* MediaRemote */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -230,6 +235,7 @@
 				B20000000000000000000004 /* TimerModelTests.swift */,
 				B20000000000000000000005 /* LyricsOffsetTests.swift */,
 				B20000000000000000000006 /* IslandLayoutTests.swift */,
+				B20000000000000000000007 /* MediaRemotePayloadTests.swift */,
 			);
 			name = Tests;
 			path = Tests/NotchTideTests;
@@ -317,6 +323,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A30000000000000000000020 /* AppIcon.icns in Resources */,
+				A30000000000000000000032 /* MediaRemote in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -377,6 +384,7 @@
 				B30000000000000000000004 /* TimerModelTests.swift in Sources */,
 				B30000000000000000000005 /* LyricsOffsetTests.swift in Sources */,
 				B30000000000000000000006 /* IslandLayoutTests.swift in Sources */,
+				B30000000000000000000007 /* MediaRemotePayloadTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -464,7 +472,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = NO;
@@ -474,7 +482,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 3.0;
+				MARKETING_VERSION = 3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.notchtide.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -489,7 +497,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = NO;
@@ -499,7 +507,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 3.0;
+				MARKETING_VERSION = 3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.notchtide.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";

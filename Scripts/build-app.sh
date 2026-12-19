@@ -28,6 +28,7 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/$APP_NAME"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+cp -R Resources/MediaRemote "$APP/Contents/Resources/MediaRemote"
 
 if codesign --force --sign - "$APP" >/dev/null 2>&1; then
     echo "> Signature ad hoc appliquee."
