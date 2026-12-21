@@ -218,7 +218,7 @@ Tests/NotchTideTests/         vérifications batterie, paroles, pages, minuteur,
 - La session « Lecture en cours » reste une API non documentée. Le pont MediaRemoteAdapter peut cesser de marcher après une mise à jour de macOS. L'app se rabat alors sur Spotify et Musique.
 - Safari peut mettre une à deux secondes à apparaître. Les boutons suivant et précédent ne marchent pas avec Safari : YouTube ne les expose pas.
 - Safari ne publie pas toujours sa vidéo dans la session « Lecture en cours ». Dans ce cas, l'île montre Spotify ou Musique, ou rien.
-- Les mises à jour : au lancement, au plus une fois par jour, l'app lit la liste des versions sur GitHub. Elle n'installe pas la mise à jour elle-même ; les bêta (Pre-release) comptent aussi. La 3.0 est la dernière version stable ; la 3.1 et la 4.0 sont des Pre-release, donc les apps 3.0 les proposent comme mises à jour.
+- Les mises à jour : au lancement, au plus une fois par jour, l'app lit la liste des versions sur GitHub. Elle n'installe pas la mise à jour elle-même ; les bêta (Pre-release) comptent aussi. La 3.0 est la dernière version stable ; la 4.0 est une Pre-release, donc les apps 3.0 la proposent comme mise à jour.
 - Le calendrier montre le mois en cours : on peut choisir un jour du mois, pas encore passer au mois suivant.
 - Le minuteur ne joue pas de son : le panneau affiche « Terminé ».
 - Le dépôt de fichiers garde un lien vers le fichier. Si le fichier est déplacé ou supprimé, le lien ne marche plus.
