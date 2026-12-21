@@ -18,9 +18,9 @@ enum Theme {
     static let notificationCornerRadius: CGFloat = 20
 
     /// Screens without a notch: a floating pill at rest, a wider one with music.
-    /// The live pill is a little wider and a little thinner than in 3.0.
-    static let notchlessIdleWidth: CGFloat = 120
-    static let notchlessIdleHeight: CGFloat = 18
+    /// Since 4.0 the idle pill is taller and a little narrower.
+    static let notchlessIdleWidth: CGFloat = 110
+    static let notchlessIdleHeight: CGFloat = 26
     static let notchlessLiveWidth: CGFloat = 194
     static let notchlessLiveHeight: CGFloat = 28
     /// Space between the top edge and the floating pill on an external screen.

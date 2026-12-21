@@ -269,8 +269,8 @@ private struct CompactActivity: View {
                     height: Theme.notchlessLiveHeight * state.islandScale
                 )
             } else {
-                LiveWaveform(isPlaying: false, barCount: 3, barWidth: 2, maxHeight: 8)
-                    .opacity(0.35)
+                LiveWaveform(isPlaying: false, barCount: 3, barWidth: 2.5, maxHeight: 10)
+                    .opacity(0.4)
                     .frame(
                         width: Theme.notchlessIdleWidth * state.islandScale,
                         height: Theme.notchlessIdleHeight * state.islandScale

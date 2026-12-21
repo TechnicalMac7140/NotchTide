@@ -1,8 +1,10 @@
 import SwiftUI
 
-/// Alcove-like calendar page: a month grid on the left, today's events on the right.
+/// Alcove-like calendar page: a month grid on the left, the events of the
+/// chosen day on the right. Today is picked at first.
 struct CalendarPage: View {
     @ObservedObject var system: SystemModel
+    @State private var selectedDay = Calendar.current.startOfDay(for: Date())
 
     var body: some View {
         HStack(alignment: .top, spacing: 22) {
@@ -22,7 +24,9 @@ struct CalendarPage: View {
                     }
                 }
 
-                MonthGrid(eventDays: system.eventDays)
+                MonthGrid(eventDays: system.eventDays, selectedDay: selectedDay) { day in
+                    selectedDay = day
+                }
             }
             .frame(width: 232, alignment: .leading)
 
@@ -30,15 +34,18 @@ struct CalendarPage: View {
                 .fill(Theme.bar)
                 .frame(width: 1)
 
-            EventsList(system: system)
+            EventsList(system: system, day: selectedDay)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
         }
     }
 }
 
-/// The days of the current month, Monday or Sunday first, today in a white pill.
+/// The days of the current month, Monday or Sunday first, today in a white
+/// pill. A click picks another day.
 struct MonthGrid: View {
     var eventDays: Set<Int>
+    var selectedDay: Date
+    var onSelect: (Date) -> Void
 
     private let calendar = Calendar.current
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 7)
@@ -55,31 +62,23 @@ struct MonthGrid: View {
             }
 
             LazyVGrid(columns: columns, spacing: 2) {
-                ForEach(Array(days.enumerated()), id: \.offset) { _, day in
+                ForEach(Array(days.enumerated()), id: \.offset) { _, date in
                     DayCell(
-                        day: day,
-                        isToday: day == today,
-                        hasEvent: day.map { eventDays.contains($0) } ?? false
+                        date: date,
+                        isToday: date.map { calendar.isDateInToday($0) } ?? false,
+                        isSelected: date.map { calendar.isDate($0, inSameDayAs: selectedDay) } ?? false,
+                        hasEvent: date.map { eventDays.contains(calendar.component(.day, from: $0)) } ?? false,
+                        onSelect: {
+                            if let date { onSelect(date) }
+                        }
                     )
                 }
             }
         }
     }
 
-    private var today: Int {
-        calendar.component(.day, from: Date())
-    }
-
-    /// Empty slots first, then 1...31, so the month starts on the right column.
-    private var days: [Int?] {
-        let now = Date()
-        guard let start = calendar.date(from: calendar.dateComponents([.year, .month], from: now)),
-              let range = calendar.range(of: .day, in: .month, for: now)
-        else { return [] }
-
-        let weekday = calendar.component(.weekday, from: start)
-        let leading = (weekday - calendar.firstWeekday + 7) % 7
-        return Array(repeating: nil, count: leading) + range.map { Optional($0) }
+    private var days: [Date?] {
+        CalendarModel.gridDays(for: Date(), calendar: calendar)
     }
 
     private var weekdaySymbols: [String] {
@@ -90,62 +89,92 @@ struct MonthGrid: View {
 }
 
 private struct DayCell: View {
-    var day: Int?
+    var date: Date?
     var isToday: Bool
+    var isSelected: Bool
     var hasEvent: Bool
+    var onSelect: () -> Void
+
+    private let calendar = Calendar.current
 
     var body: some View {
-        ZStack {
-            if isToday {
-                Circle()
-                    .fill(Color.white)
-                    .frame(width: 17, height: 17)
-            }
+        Button(action: onSelect) {
+            ZStack {
+                if isToday {
+                    Circle()
+                        .fill(Color.white)
+                        .frame(width: 17, height: 17)
+                } else if isSelected {
+                    Circle()
+                        .fill(Color.white.opacity(0.16))
+                        .overlay(
+                            Circle()
+                                .strokeBorder(Color.white.opacity(0.6), lineWidth: 0.75)
+                        )
+                        .frame(width: 17, height: 17)
+                }
 
-            Text(day.map(String.init) ?? "")
-                .font(.system(size: 9.5, weight: isToday ? .bold : .medium))
-                .monospacedDigit()
-                .foregroundStyle(colour)
-        }
-        .frame(height: 19)
-        .overlay(alignment: .bottom) {
-            if hasEvent && !isToday {
-                Circle()
-                    .fill(Color.white.opacity(0.7))
-                    .frame(width: 2.5, height: 2.5)
-                    .offset(y: -1)
+                Text(dayText)
+                    .font(.system(size: 9.5, weight: isToday || isSelected ? .bold : .medium))
+                    .monospacedDigit()
+                    .foregroundStyle(colour)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 19)
+            .contentShape(Rectangle())
+            .overlay(alignment: .bottom) {
+                if hasEvent && !isToday {
+                    Circle()
+                        .fill(Color.white.opacity(isSelected ? 0.95 : 0.7))
+                        .frame(width: 2.5, height: 2.5)
+                        .offset(y: -1)
+                }
             }
         }
+        .buttonStyle(.plain)
+        .disabled(date == nil)
+    }
+
+    private var dayText: String {
+        guard let date else { return "" }
+        return String(calendar.component(.day, from: date))
     }
 
     private var colour: Color {
         if isToday { return .black }
-        return day == nil ? .clear : Theme.primary.opacity(0.72)
+        if isSelected { return Theme.primary }
+        return date == nil ? .clear : Theme.primary.opacity(0.72)
     }
 }
 
 private struct EventsList: View {
     @ObservedObject var system: SystemModel
+    var day: Date
+
+    private var events: [SystemModel.UpcomingEvent] {
+        system.events(on: day)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Aujourd'hui")
+            Text(CalendarModel.title(for: day))
                 .font(.system(size: 10, weight: .semibold))
                 .tracking(1.1)
                 .textCase(.uppercase)
                 .foregroundStyle(Theme.tertiary)
+                .lineLimit(1)
 
             if system.calendarAccess == .denied {
                 Text("Calendrier non autorisé")
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.tertiary)
-            } else if system.todayEvents.isEmpty {
+            } else if events.isEmpty {
                 Text("Rien de prévu")
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.tertiary)
             } else {
                 VStack(alignment: .leading, spacing: 10) {
-                    ForEach(system.todayEvents) { event in
+                    ForEach(events) { event in
                         HStack(alignment: .center, spacing: 10) {
                             Capsule()
                                 .fill(Color.white.opacity(0.35))
@@ -157,10 +186,16 @@ private struct EventsList: View {
                                     .foregroundStyle(Theme.primary)
                                     .lineLimit(1)
 
-                                Text(event.start, format: .dateTime.hour().minute())
-                                    .font(.system(size: 10, weight: .medium))
-                                    .monospacedDigit()
-                                    .foregroundStyle(Theme.tertiary)
+                                if event.isAllDay {
+                                    Text("Toute la journée")
+                                        .font(.system(size: 10, weight: .medium))
+                                        .foregroundStyle(Theme.tertiary)
+                                } else {
+                                    Text(event.start, format: .dateTime.hour().minute())
+                                        .font(.system(size: 10, weight: .medium))
+                                        .monospacedDigit()
+                                        .foregroundStyle(Theme.tertiary)
+                                }
                             }
 
                             Spacer(minLength: 0)

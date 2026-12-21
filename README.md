@@ -9,6 +9,8 @@ Le code est écrit de zéro : aucun code d'Alcove ni de Canapé n'est utilisé.
 
 La version 3.1 est publiée en « Pre-release » : elle répare Safari (YouTube), Podcasts et VLC, que macOS cache aux apps depuis sa version 15.4, et elle élargit un peu la pilule. Elle supprime aussi le retard des paroles : la position de Musique et Spotify n'est plus arrondie à la seconde entière, et l'affichage se met à jour toutes les 0,1 s. Elle garde l'île par écran (expérimental), le décalage des paroles gardé par morceau et la recherche de paroles plus fiable pour Apple Music et Spotify. La 3.0 reste la dernière version stable (« Latest »).
 
+La version 4.0 est publiée en « Pre-release » : elle permet de choisir un autre jour dans le calendrier pour voir ses rendez-vous, et elle agrandit la pilule au repos sur les écrans sans encoche (plus haute, un peu plus étroite).
+
 ## Contact
 
 Pour me contacter, écrivez à **Technicalmac.Github.911@outlook.com**.
@@ -17,7 +19,7 @@ Pour me contacter, écrivez à **Technicalmac.Github.911@outlook.com**.
 
 ## Télécharger
 
-La dernière version stable est `NotchFlow-3.0.dmg`, marquée « Latest » sur la [page des versions](https://github.com/TechnicalMac7140/NotchTide/releases). La 3.1 est publiée sur la même page en « Pre-release » sous le nom `NotchTide-3.1.dmg` ; elle installe `NotchTide.app`. Ouvrez le fichier, puis glissez l'app dans Applications. Xcode n'est pas nécessaire.
+La dernière version stable est `NotchFlow-3.0.dmg`, marquée « Latest » sur la [page des versions](https://github.com/TechnicalMac7140/NotchTide/releases). La 4.0 est publiée sur la même page en « Pre-release » sous le nom `NotchTide-4.0.dmg` ; la 3.1 reste disponible (`NotchTide-3.1.dmg`). Les deux installent `NotchTide.app`. Ouvrez le fichier, puis glissez l'app dans Applications. Xcode n'est pas nécessaire.
 
 L'app n'est pas signée par un compte développeur Apple. Au premier lancement, macOS peut la bloquer. Ouvrez **Réglages Système → Confidentialité et sécurité**, puis cliquez sur **Ouvrir quand même**. Ou dans le Terminal (pour la 3.0, remplacez `NotchTide.app` par `NotchFlow.app`) :
 
@@ -43,7 +45,7 @@ Cinq pages, comme les widgets d'Alcove. Balayez à deux doigts sur le panneau, o
 
 1. **Duo** : pochette, titre, artiste, progression, boutons et onde à gauche ; heure, date, prochain rendez-vous et batterie à droite. C'est la page d'ouverture quand la musique joue.
 2. **Musique** (style Canapé) : grande pochette avec un halo de ses couleurs, titre en gras, contrôles ronds, onde large. Sous le titre, les paroles synchronisées défilent, pour Spotify comme pour Musique ; les boutons **−** et **+** les décalent de 0,25 s. Les paroles restent disponibles hors ligne après une première écoute. Faites glisser la barre pour avancer dans le morceau, cliquez sur le cœur pour aimer un titre de Musique, et choisissez la sortie audio avec le bouton AirPlay.
-3. **Calendrier** (style Alcove) : mois en cours avec aujourd'hui en blanc et un point sur les jours qui ont un rendez-vous ; la liste des rendez-vous du jour à droite. C'est la page d'ouverture quand rien ne joue.
+3. **Calendrier** (style Alcove) : mois en cours avec aujourd'hui en blanc et un point sur les jours qui ont un rendez-vous. Cliquez sur un jour : la liste de droite montre ses rendez-vous. C'est la page d'ouverture quand rien ne joue.
 4. **Minuteur** : 1, 5, 10 ou 25 minutes, avec départ, pause et remise à zéro. Le compte à rebours continue quand le panneau est fermé.
 5. **Dépôt** : glissez des fichiers sur le panneau pour les garder sous la main. Cliquez pour ouvrir, glissez pour les sortir. L'app garde un lien vers le fichier, sans le déplacer.
 
@@ -136,15 +138,15 @@ export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 swift test
 ```
 
-Dans Xcode, **Cmd+U** lance les mêmes 58 vérifications avec le schéma NotchTide. L'app sert alors d'hôte de test et ne démarre pas l'île.
+Dans Xcode, **Cmd+U** lance les mêmes 62 vérifications avec le schéma NotchTide. L'app sert alors d'hôte de test et ne démarre pas l'île.
 
-58 vérifications : 9 pour `PowerAlert` (charge, seuils de 20 % et 10 %, batterie pleine, silence au lancement), 6 pour `LyricsParser` (horodatages, métadonnées, tri, lignes invalides), 6 pour `PanelState` (pages, navigation, mémoire), 5 pour `TimerModel`, 4 pour le décalage des paroles, 4 pour le nettoyage des titres avant la recherche de paroles, 4 pour la position de lecture lue dans Musique et Spotify (virgule ou point, position envoyée au glissement), 10 pour le choix d'écran, la détection du plein écran et le pas du décalage, et 10 pour le pont « Lecture en cours » (lecture, pause, diffs, noms des lecteurs, déplacement dans la piste).
+62 vérifications : 9 pour `PowerAlert` (charge, seuils de 20 % et 10 %, batterie pleine, silence au lancement), 6 pour `LyricsParser` (horodatages, métadonnées, tri, lignes invalides), 6 pour `PanelState` (pages, navigation, mémoire), 5 pour `TimerModel`, 4 pour le décalage des paroles, 4 pour le nettoyage des titres avant la recherche de paroles, 4 pour la position de lecture lue dans Musique et Spotify (virgule ou point, position envoyée au glissement), 4 pour le choix du jour dans le calendrier (grille, jour même, autre jour), 10 pour le choix d'écran, la détection du plein écran et le pas du décalage, et 10 pour le pont « Lecture en cours » (lecture, pause, diffs, noms des lecteurs, déplacement dans la piste).
 
 ## Intégration continue
 
 `.github/workflows/ci.yml` lance à chaque envoi, sur GitHub Actions :
 
-- les 58 vérifications (`xcodebuild test`) ;
+- les 62 vérifications (`xcodebuild test`) ;
 - la compilation Release.
 
 ## Structure
@@ -163,7 +165,7 @@ Sources/NotchTide/
   Views/
     NotchRootView.swift       île, alertes, pages et paroles
     WelcomeView.swift         fenêtre de bienvenue du premier lancement
-    CalendarPage.swift        page calendrier (mois + rendez-vous du jour)
+    CalendarPage.swift        page calendrier (mois + rendez-vous du jour choisi)
     TimerPage.swift           page minuteur
     ShelfPage.swift           page dépôt de fichiers
     SettingsView.swift        fenêtre de réglages
@@ -216,7 +218,8 @@ Tests/NotchTideTests/         vérifications batterie, paroles, pages, minuteur,
 - La session « Lecture en cours » reste une API non documentée. Le pont MediaRemoteAdapter peut cesser de marcher après une mise à jour de macOS. L'app se rabat alors sur Spotify et Musique.
 - Safari peut mettre une à deux secondes à apparaître. Les boutons suivant et précédent ne marchent pas avec Safari : YouTube ne les expose pas.
 - Safari ne publie pas toujours sa vidéo dans la session « Lecture en cours ». Dans ce cas, l'île montre Spotify ou Musique, ou rien.
-- Les mises à jour : au lancement, au plus une fois par jour, l'app lit la liste des versions sur GitHub. Elle n'installe pas la mise à jour elle-même ; les bêta (Pre-release) comptent aussi. La 3.0 est la dernière version stable ; la 3.1 est une Pre-release, donc les apps 3.0 la proposent comme mise à jour.
+- Les mises à jour : au lancement, au plus une fois par jour, l'app lit la liste des versions sur GitHub. Elle n'installe pas la mise à jour elle-même ; les bêta (Pre-release) comptent aussi. La 3.0 est la dernière version stable ; la 3.1 et la 4.0 sont des Pre-release, donc les apps 3.0 les proposent comme mises à jour.
+- Le calendrier montre le mois en cours : on peut choisir un jour du mois, pas encore passer au mois suivant.
 - Le minuteur ne joue pas de son : le panneau affiche « Terminé ».
 - Le dépôt de fichiers garde un lien vers le fichier. Si le fichier est déplacé ou supprimé, le lien ne marche plus.
 - Pas de HUD de luminosité. Le HUD de volume dépend du périphérique de sortie : certains écrans et cartes USB n'exposent pas de volume réglable.
