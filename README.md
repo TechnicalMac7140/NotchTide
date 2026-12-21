@@ -11,6 +11,12 @@ La version 3.1 est publiée en « Pre-release » : elle répare Safari (YouTube)
 
 La version 4.0 est publiée en « Pre-release » : elle permet de choisir un autre jour dans le calendrier pour voir ses rendez-vous, et elle agrandit la pilule au repos sur les écrans sans encoche (plus haute, un peu plus étroite).
 
+## Vidéo
+
+[![Aperçu animé de la vidéo de présentation de NotchTide](Media/notchtide-publicite-apercu.gif)](Media/notchtide-publicite.mp4)
+
+La vidéo complète dure 35 secondes, en français et avec le son : l'île, le panneau, la musique et ses paroles, les cinq pages, les fonctions et les écrans sans encoche. Cliquez sur l'aperçu, puis sur **Download raw file** pour télécharger [`notchtide-publicite.mp4`](Media/notchtide-publicite.mp4) (MP4, 22 Mo).
+
 ## Contact
 
 Pour me contacter, écrivez à **Technicalmac.Github.911@outlook.com**.
@@ -192,6 +198,7 @@ Resources/AppIcon.icns        icône de l'app
 Resources/MediaRemote/        pont « Lecture en cours » (MediaRemoteAdapter, BSD 3-Clause)
 Scripts/build-app.sh          compilation + bundle .app
 Tests/NotchTideTests/         vérifications batterie, paroles, pages, minuteur, écrans, lecteurs
+Media/                        vidéo de présentation et son aperçu animé
 ```
 
 ## Personnaliser
