@@ -15,7 +15,7 @@ La version 4.0 est publiée en « Pre-release » : elle permet de choisir un aut
 
 [![Aperçu animé de la vidéo de présentation de NotchTide](Media/notchtide-publicite-apercu.gif)](Media/notchtide-publicite.mp4)
 
-La vidéo complète dure 35 secondes, en français et avec le son : l'île, le panneau, la musique et ses paroles, les cinq pages, les fonctions et les écrans sans encoche. Cliquez sur l'aperçu, puis sur **Download raw file** pour télécharger [`notchtide-publicite.mp4`](Media/notchtide-publicite.mp4) (MP4, 22 Mo).
+L'aperçu ci-dessus est muet et ne montre que quelques extraits. La vidéo complète dure 35 secondes, en français et avec le son : l'île, le panneau, la musique et ses paroles, les cinq pages, les fonctions et les écrans sans encoche. Cliquez sur l'aperçu, puis sur **Download raw file** pour télécharger [`notchtide-publicite.mp4`](Media/notchtide-publicite.mp4) (MP4, 22 Mo).
 
 ## Contact
 
